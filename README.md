@@ -1,6 +1,6 @@
 # BookedUp
 
-The public sign-up page for BookedUp, a free booking app for hair stylists built on Google Sheets.
+The public sign-up page for BookedUp, a booking app for hair stylists built on Google Sheets.
 
 Live page: https://solwatk3.github.io/bookedup
 
