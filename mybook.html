@@ -14,6 +14,8 @@
     shows a short message instead, so nobody can use it to show other sites.
   - All MyBook data goes straight between the phone and Google, same as
     opening the MyBook link directly. Nothing passes through this page.
+  - The one thing this page keeps is MyBook's phone pass (so the PIN is
+    not asked every time), saved on the phone only. See the script below.
 -->
 <html lang="en">
 <head>
@@ -64,12 +66,55 @@
     //  /dev is Solomon's test link.)
     var good = /^https:\/\/script\.google\.com\/(macros|a\/macros\/[A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/(exec|dev)\?myday=[0-9a-f]{32}$/.test(link);
 
+    var frame = document.getElementById('frame');
+
     if (good) {
-      document.getElementById('frame').src = link;
-      document.getElementById('frame').classList.remove('hidden');
+      frame.src = link;
+      frame.classList.remove('hidden');
     } else {
       document.getElementById('note').classList.remove('hidden');
     }
+
+    // Remembering this phone.
+    // iPhones do not keep storage for pages inside a frame, so MyBook
+    // would ask for the PIN every time. Instead, this page keeps MyBook's
+    // phone pass (a random "this phone is signed in" code, not the PIN)
+    // in this phone's own storage. It never leaves the phone.
+    // - Saved under this exact MyBook link, so a different link can
+    //   never get it back.
+    // - Only answers the MyBook page inside this page's own frame
+    //   (Google shows it from a googleusercontent.com address).
+    var SAVE_KEY = 'mybook-pass:' + link;
+
+    function saved(action, pass) {
+      try {
+        if (action === 'get') return localStorage.getItem(SAVE_KEY) || '';
+        if (action === 'save') localStorage.setItem(SAVE_KEY, pass);
+        if (action === 'clear') localStorage.removeItem(SAVE_KEY);
+      } catch (e) {}
+      return '';
+    }
+
+    window.addEventListener('message', function (e) {
+      if (!good) return;
+      // Only Google's Apps Script page addresses
+      if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;
+      // Only the MyBook page sitting directly inside this page's frame
+      var fromOurFrame = false;
+      try { fromOurFrame = !!e.source && e.source.parent === frame.contentWindow; } catch (err) {}
+      if (!fromOurFrame) return;
+
+      var d = e.data || {};
+      if (d.bookedup !== 'mybook') return;
+      if (d.action === 'ask') {
+        // Answer only the page that asked, at its own address
+        e.source.postMessage({ bookedup: 'mybook', action: 'pass', pass: saved('get') }, e.origin);
+      } else if (d.action === 'save' && typeof d.pass === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(d.pass)) {
+        saved('save', d.pass);
+      } else if (d.action === 'clear') {
+        saved('clear');
+      }
+    });
   </script>
 </body>
 </html>
