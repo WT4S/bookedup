@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+  Client link page (BookedUp).
+
+  What it does: the buttons in client emails (Change or cancel, Stop
+  reminders, Rate your visit, Book again) open this page. It shows the
+  stylist's booking page full screen inside a frame, so clients never see
+  Google's gray "created by a Google Apps Script user" bar.
+
+  Privacy:
+  - The real link, with the client's private booking code, comes after
+    the "#" in this page's address. Browsers never send the part after
+    "#" to GitHub, so GitHub only ever sends this same blank page and
+    never sees any code.
+  - This page has no tracking, no outside fonts, no outside scripts, and
+    saves nothing on the phone.
+  - It only loads real Google Apps Script booking links. Anything else
+    shows a short message instead, so nobody can use it to show other sites.
+  - All client info goes straight between the phone and Google, same as
+    opening the booking link directly. Nothing passes through this page.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Fits the phone screen and fills the area around the iPhone notch -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Keeps search engines from listing this page -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Never tells other sites where a click came from -->
+  <meta name="referrer" content="no-referrer">
+  <title>Your booking</title>
+  <style>
+    /* The booking page fills the whole screen with no edges or scroll bars */
+    html, body { margin: 0; padding: 0; height: 100%; background: #ffffff; }
+    iframe { display: block; border: 0; width: 100%; height: 100vh; height: 100dvh; }
+    /* Message shown only when the link is missing or not a booking link */
+    .note { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 420px; margin: 80px auto; padding: 0 24px;
+            text-align: center; color: #333333; line-height: 1.5; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <!-- The booking page goes in here once the link checks out -->
+  <iframe id="frame" class="hidden" title="Your booking" referrerpolicy="no-referrer"
+          allow="clipboard-write"></iframe>
+
+  <!-- Shown when the link is missing or wrong -->
+  <div id="note" class="note hidden">
+    <p><b>This link is not complete.</b></p>
+    <p>Try the button in your email again, or ask your stylist for their booking link.</p>
+  </div>
+
+  <script>
+    // The real link is everything after the "#".
+    // (A broken "%" in a pasted link would stop the page, so a bad one
+    // just counts as an empty link.)
+    var link = '';
+    try { link = decodeURIComponent(location.hash.slice(1)); } catch (e) { link = ''; }
+
+    // Only a real Apps Script booking link is allowed, either plain or with
+    // one of the email button endings:
+    //   https://script.google.com/macros/s/<script id>/exec
+    //   ...exec?manage=<32-character code>   (Change or cancel)
+    //   ...exec?stop=<32-character code>     (Stop rebook reminders)
+    //   ...exec?rate=<32-character code>     (Rate your visit, stars optional)
+    // (Google Workspace links have /a/macros/<domain>/ in place of /macros/.)
+    var good = /^https:\/\/script\.google\.com\/(macros|a\/macros\/[A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec(\?(manage|stop)=[0-9a-f]{32}|\?rate=[0-9a-f]{32}(&stars=[1-5])?)?$/.test(link);
+
+    if (good) {
+      document.getElementById('frame').src = link;
+      document.getElementById('frame').classList.remove('hidden');
+    } else {
+      document.getElementById('note').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
