@@ -40,6 +40,19 @@
   <link rel="apple-touch-icon" id="iconPhone" sizes="180x180" href="icons/mybook-180.png">
   <link rel="icon" id="iconSmall" type="image/png" sizes="192x192" href="icons/mybook-192.png">
   <link rel="icon" id="iconBig" type="image/png" sizes="512x512" href="icons/mybook-512.png">
+  <script>
+    // iPhones may pick the icon while the page is still opening. So if
+    // this phone already has the matching icon from last time (saved by
+    // matchIcon below), use it right away, before anything else loads.
+    // Saved per MyBook link, on this phone only.
+    var ICON_KEY = 'mybook-icon:' + location.hash;
+    try {
+      var savedIcon = localStorage.getItem(ICON_KEY) || '';
+      if (/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(savedIcon)) {
+        document.getElementById('iconPhone').href = savedIcon;
+      }
+    } catch (e) {} // no saved icon: the gold one is used
+  </script>
   <title>MyBook</title>
   <style>
     /* The frame fills the whole screen with no edges or scroll bars */
@@ -173,7 +186,12 @@
         // Only plain colors like #C9A227 are allowed, nothing else
         if (!colors.every(function (c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c); })) return;
         // Too close to read? Keep the gold icon. (A lower number here lets closer colors through.)
-        if (contrast(d.dark, d.accent) < 3 || contrast(d.dark, d.light) < 3) return;
+        if (contrast(d.dark, d.accent) < 3 || contrast(d.dark, d.light) < 3) {
+          // Also forget an older matching icon, in case the colors changed
+          try { localStorage.removeItem(ICON_KEY); } catch (err) {}
+          document.getElementById('iconPhone').href = 'icons/mybook-180.png';
+          return;
+        }
         // Draw all three first, so a problem never leaves a mix of icons
         var phone = drawIcon(180, d.accent, d.dark, d.light);
         var small = drawIcon(192, d.accent, d.dark, d.light);
@@ -181,6 +199,8 @@
         document.getElementById('iconPhone').href = phone;
         document.getElementById('iconSmall').href = small;
         document.getElementById('iconBig').href = big;
+        // Keep it for next time (used at the top of this page)
+        try { localStorage.setItem(ICON_KEY, phone); } catch (err) {}
       } catch (e) {} // the gold icon stays
     }
 
