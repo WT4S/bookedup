@@ -208,9 +208,18 @@
       if (!good) return;
       // Only Google's Apps Script page addresses
       if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;
-      // Only the MyBook page sitting directly inside this page's frame
+      // Only the MyBook page inside this page's frame. Google can wrap it
+      // in extra frames, so go up one frame at a time (10 at most) until
+      // we reach ours. A page anywhere else never gets there.
       var fromOurFrame = false;
-      try { fromOurFrame = !!e.source && e.source.parent === frame.contentWindow; } catch (err) {}
+      try {
+        var win = e.source;
+        for (var i = 0; win && i < 10 && !fromOurFrame; i++) {
+          if (win.parent === win) break; // reached the very top
+          win = win.parent;
+          fromOurFrame = win === frame.contentWindow;
+        }
+      } catch (err) {}
       if (!fromOurFrame) return;
 
       var d = e.data || {};
