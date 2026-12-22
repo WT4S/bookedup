@@ -30,6 +30,14 @@
   <meta name="apple-mobile-web-app-title" content="MyBook">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <!-- Home screen icon (the gold book with MB). To change the picture,
+       replace the files in the icons folder and keep the same names.
+       180 = iPhone, 192 and 512 = Android and browser tabs.
+       Do not add a web app manifest here: Android could then open MyBook
+       without the part after the "#", and the stylist's link would be lost. -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/mybook-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/mybook-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/mybook-512.png">
   <title>MyBook</title>
   <style>
     /* The frame fills the whole screen with no edges or scroll bars */
