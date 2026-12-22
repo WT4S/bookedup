@@ -30,14 +30,16 @@
   <meta name="apple-mobile-web-app-title" content="MyBook">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <!-- Home screen icon (the gold book with MB). To change the picture,
+  <!-- Home screen icon (the gold book with MB). The script below redraws
+       it in the stylist's own colors when it can; these files are the
+       backup for when it cannot. To change the picture,
        replace the files in the icons folder and keep the same names.
        180 = iPhone, 192 and 512 = Android and browser tabs.
        Do not add a web app manifest here: Android could then open MyBook
        without the part after the "#", and the stylist's link would be lost. -->
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/mybook-180.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/mybook-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="icons/mybook-512.png">
+  <link rel="apple-touch-icon" id="iconPhone" sizes="180x180" href="icons/mybook-180.png">
+  <link rel="icon" id="iconSmall" type="image/png" sizes="192x192" href="icons/mybook-192.png">
+  <link rel="icon" id="iconBig" type="image/png" sizes="512x512" href="icons/mybook-512.png">
   <title>MyBook</title>
   <style>
     /* The frame fills the whole screen with no edges or scroll bars */
@@ -103,6 +105,85 @@
       return '';
     }
 
+    // The home screen icon in the stylist's colors.
+    // MyBook sends its three colors when it opens. They are used to draw
+    // the same book as the gold picture, right here on the phone.
+    //   accent (Highlight) = the background and the B
+    //   dark   (Header)    = the book
+    //   light  (Boxes)     = the M and the page edges
+    // If the colors are too close to read, or anything goes wrong, the
+    // gold icon stays.
+    // The shapes, on a 512 x 512 square: two pages and two letters.
+    var PAGE_LEFT = 'M247 154C200 118 128 108 52 118V366C128 356 200 368 247 402Z';
+    var PAGE_RIGHT = 'M265 154C312 118 384 108 460 118V366C384 356 312 368 265 402Z';
+    var LETTER_M = 'M273 168V173Q265 173 261 175Q257 176 256 181Q255 185 255 194V317Q255 326 256 331Q257 335 261 337Q265 338 273 339V344Q266 343 256 343Q245 343 234 343Q222 343 212 343Q201 343 195 344V339Q203 338 208 337Q212 335 214 331Q215 326 215 317V188L155 344H151L84 184V303Q84 317 86 324Q87 331 92 334Q97 338 108 339V344Q104 343 96 343Q88 343 82 343Q76 343 70 343Q64 343 60 344V339Q68 338 72 335Q76 332 77 325Q79 318 79 306V194Q79 185 77 181Q76 176 72 175Q68 173 60 173V168Q64 168 70 168Q76 169 82 169Q92 169 103 168Q113 168 121 168L171 289L217 169H234Q245 169 256 168Q266 168 273 168Z';
+    var LETTER_B = 'M397 168Q426 168 439 177Q452 186 452 201Q452 214 444 225Q435 236 420 243Q405 250 385 252Q413 253 427 264Q441 274 441 290Q441 303 435 313Q429 323 418 330Q407 337 392 341Q377 344 359 344Q352 344 341 344Q331 343 316 343Q310 343 302 343Q295 344 288 344Q282 344 277 344L278 339Q287 339 291 337Q296 336 299 331Q302 327 304 318L337 194Q339 187 339 182Q339 177 335 175Q332 173 322 173L323 168Q328 168 334 168Q341 168 348 169Q355 169 361 169Q372 169 381 168Q389 168 397 168ZM360 255 343 318Q342 323 341 328Q341 333 343 335Q346 338 353 338Q368 338 379 331Q389 324 394 312Q400 300 400 286Q400 277 397 270Q394 263 388 259Q381 255 371 255ZM361 251H370Q384 251 393 243Q403 235 408 223Q413 211 413 197Q413 186 409 180Q405 173 394 173Q386 173 383 176Q380 180 377 191Z';
+
+    // How bright a color like #C9A227 is, from 0 (black) to 1 (white)
+    function brightness(hex) {
+      var parts = [1, 3, 5].map(function (i) {
+        var v = parseInt(hex.substr(i, 2), 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2];
+    }
+    // How far apart two colors are: 1 = the same, 21 = black on white
+    function contrast(a, b) {
+      var x = brightness(a), y = brightness(b);
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
+    // Draws the icon at one size and returns it as a picture address
+    function drawIcon(size, accent, dark, light) {
+      var canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      var pen = canvas.getContext('2d');
+      pen.scale(size / 512, size / 512);
+      pen.fillStyle = accent;
+      pen.fillRect(0, 0, 512, 512);
+      // The book three times, each a little higher: page edges, a gap, the pages
+      [[light, 22], [accent, 10], [dark, -4]].forEach(function (layer) {
+        pen.save();
+        pen.translate(0, layer[1]);
+        pen.fillStyle = layer[0];
+        pen.fill(new Path2D(PAGE_LEFT));
+        pen.fill(new Path2D(PAGE_RIGHT));
+        pen.restore();
+      });
+      // A letter: put it at x, tilt it with its page, shrink it to fit
+      function letter(shape, color, middle, x, tilt) {
+        pen.save();
+        pen.translate(x, 246);
+        pen.transform(1, Math.tan(tilt * Math.PI / 180), 0, 1, 0, 0);
+        pen.scale(0.72, 0.72);
+        pen.translate(-middle, -256);
+        pen.fillStyle = color;
+        pen.fill(new Path2D(shape));
+        pen.restore();
+      }
+      letter(LETTER_M, light, 166.5, 149, 4);
+      letter(LETTER_B, accent, 364.5, 363, -4);
+      return canvas.toDataURL('image/png');
+    }
+
+    // Checks the colors, then swaps the gold icon for the matching one
+    function matchIcon(d) {
+      try {
+        var colors = [d.accent, d.dark, d.light];
+        // Only plain colors like #C9A227 are allowed, nothing else
+        if (!colors.every(function (c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c); })) return;
+        // Too close to read? Keep the gold icon. (A lower number here lets closer colors through.)
+        if (contrast(d.dark, d.accent) < 3 || contrast(d.dark, d.light) < 3) return;
+        // Draw all three first, so a problem never leaves a mix of icons
+        var phone = drawIcon(180, d.accent, d.dark, d.light);
+        var small = drawIcon(192, d.accent, d.dark, d.light);
+        var big = drawIcon(512, d.accent, d.dark, d.light);
+        document.getElementById('iconPhone').href = phone;
+        document.getElementById('iconSmall').href = small;
+        document.getElementById('iconBig').href = big;
+      } catch (e) {} // the gold icon stays
+    }
+
     window.addEventListener('message', function (e) {
       if (!good) return;
       // Only Google's Apps Script page addresses
@@ -121,6 +202,8 @@
         saved('save', d.pass);
       } else if (d.action === 'clear') {
         saved('clear');
+      } else if (d.action === 'colors') {
+        matchIcon(d); // home screen icon in the stylist's colors
       }
     });
   </script>
