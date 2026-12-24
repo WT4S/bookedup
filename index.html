@@ -447,7 +447,7 @@
     // Paste the real payment link between the quotes. It starts with
     // https://buy.stripe.com/ (never one with "test_" in it).
     // While it is empty, the trial buttons open an email to Solomon.
-    var TRIAL_LINK = '';
+    var TRIAL_LINK = 'https://buy.stripe.com/fZueVdbud5wwgfceMW4F201';
     if (/^https:\/\/buy\.stripe\.com\/(?!test_)/.test(TRIAL_LINK)) {
       document.querySelectorAll('.trial-btn').forEach(function (b) { b.href = TRIAL_LINK; });
     }
