@@ -165,6 +165,18 @@
       padding: 16px 18px; font-size: 14.5px;
     }
 
+    /* Price card */
+    .price-card {
+      max-width: 440px; margin: 34px auto 0; background: var(--light); border-radius: var(--radius);
+      padding: 30px 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.05); border-top: 5px solid var(--gold);
+    }
+    .price { font-family: 'Playfair Display', serif; font-size: 52px; font-weight: 700; line-height: 1; }
+    .price small { font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 500; color: var(--muted); }
+    .price-card ul { list-style: none; padding: 0; margin: 20px 0 24px; text-align: left; }
+    .price-card li { padding: 7px 0 7px 28px; position: relative; font-size: 15px; }
+    .price-card li::before { content: '\2713'; position: absolute; left: 4px; color: #A6851B; font-weight: 600; }
+    .fine { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+
     /* Questions */
     .faq { max-width: 680px; margin: 34px auto 0; text-align: left; }
     details {
@@ -187,7 +199,8 @@
       border: 1px solid #444; border-radius: 999px; padding: 10px 20px;
     }
     .contact a:hover { border-color: var(--gold); color: var(--gold); }
-    footer { background: var(--dark); color: #777; text-align: center; font-size: 13px; padding: 0 0 30px; }
+    footer a { color: #BDBDBD; }
+    footer { background: var(--dark); color: #999; text-align: center; font-size: 13px; padding: 0 0 30px; }
 
     /* ---------- Phones: stack everything into one column ---------- */
     @media (max-width: 760px) {
@@ -219,8 +232,9 @@
           <span class="tag">Built for stylists</span>
           <h1>Own your chair.<br><em>Fill your book.</em></h1>
           <p class="lead">Your own booking page, built on your Google account. Clients pick a service, a day and a time. The calendar, emails and reminders handle themselves.</p>
-          <!-- COPY_LINK: the /copy link to the BookedUp clean template -->
-          <a class="btn" href="https://docs.google.com/spreadsheets/d/1H9AlJzXNU75QYNUcXXjYeCoo7Ogml4eGKLyAQzY1yl8/copy" target="_blank" rel="noopener">Get BookedUp</a>
+          <!-- Trial buttons get their link from TRIAL_LINK at the bottom of this file -->
+          <a class="btn trial-btn" href="mailto:solwatk3@gmail.com?subject=Start%20my%20BookedUp%20free%20trial">Start free trial</a>
+          <div class="btn-note">14 days free, then $15 a month. Cancel anytime.</div>
           <div class="btn-note">💻 Set up on a computer (about 15 min), then run everything from your phone.</div>
         </div>
 
@@ -316,13 +330,13 @@
     <div class="wrap center">
       <div class="kicker">How it works</div>
       <h2>Live in three steps</h2>
-      <p class="sub">Two clicks to start. Pop-ups walk you through the rest.</p>
+      <p class="sub">Start your trial, and pop-ups walk you through the rest.</p>
 
       <div class="steps">
         <div class="step">
           <div class="n">1</div>
-          <h3>Get your copy</h3>
-          <p>Tap <b>Get BookedUp</b>, then <b>Make a copy</b>. It saves to your Google Drive.</p>
+          <h3>Start your free trial</h3>
+          <p>Tap <b>Start free trial</b> and add a card. You pay nothing for 14 days. Then click <b>Make a copy</b> to save BookedUp to your Google Drive.</p>
         </div>
         <div class="step">
           <div class="n">2</div>
@@ -332,12 +346,35 @@
         <div class="step">
           <div class="n">3</div>
           <h3>Share your link</h3>
-          <p>Publish your booking page, put the link in your bio, and start taking bookings.</p>
+          <p>Publish your booking page. Once Solomon activates your copy, put the link in your bio and start taking bookings.</p>
         </div>
       </div>
 
       <div class="heads-up">
         <b>⚠️ Heads up, this part is normal:</b> the first time, Google asks for permission and shows <i>"Google hasn't verified this app."</i> That screen appears for every small custom app. Click <b>Advanced</b>, then <b>Go to ... (unsafe)</b>, then <b>Allow</b>. You will see it when you first set up and again when you publish your booking page (and once in a while after an update adds a new feature). Same clicks every time.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRICE ===================== -->
+  <!-- Changing the price? Also change it in: the top button note, the "What
+       does it cost?" question, license.html, welcome.html, and Stripe. -->
+  <section id="price">
+    <div class="wrap center">
+      <div class="kicker">Price</div>
+      <h2>One simple price</h2>
+      <p class="sub">Try everything first. You are not charged until day 15.</p>
+      <div class="price-card">
+        <div class="price">$15 <small>a month</small></div>
+        <ul>
+          <li>14-day free trial</li>
+          <li>Your booking page, MyBook, and email reminders</li>
+          <li>Updates when they come out</li>
+          <li>Help by email from Solomon</li>
+          <li>Cancel anytime, and keep your client list</li>
+        </ul>
+        <a class="btn trial-btn" href="mailto:solwatk3@gmail.com?subject=Start%20my%20BookedUp%20free%20trial">Start free trial</a>
+        <p class="fine">Card needed to start. Renews monthly until you cancel. Plus any sales tax. By starting, you agree to the <a href="license.html">License Agreement</a>.</p>
       </div>
     </div>
   </section>
@@ -350,16 +387,24 @@
 
       <div class="faq">
         <details>
+          <summary>What does it cost?</summary>
+          <p>It is free for 14 days, then $15 a month plus any sales tax. You add a card to start, and Stripe handles the payment, so Solomon never sees your full card number.</p>
+        </details>
+        <details>
+          <summary>How do I cancel?</summary>
+          <p>Use the link in your Stripe emails, or email Solomon. Cancel during the trial and you pay nothing. Cancel later and BookedUp keeps working until the end of the month you paid for. Payments already made are not refunded. Your bookings and client list stay in your Google account.</p>
+        </details>
+        <details>
           <summary>Can I set it up on my phone?</summary>
           <p>Setup needs a laptop or desktop, one time, for about 15 minutes. The setup menu and pop-ups only work in Google Sheets on a computer. After that, run it from your phone with <b>MyBook</b>, your private phone page. Alerts come to your email and bookings show in your Google Calendar app.</p>
         </details>
         <details>
           <summary>Who can see my clients?</summary>
-          <p>Only you. Your bookings and client info live in their own private Sheet in your Google account. If you turn on updates during setup, Solomon can reach the app's settings Sheet (services, hours, colors) to send you improvements, but never your client list. Updates are optional and off unless you check the box.</p>
+          <p>You, and anyone you choose to share it with. Your bookings and client info live in their own private Sheet in your Google account. If you turn on updates during setup, Solomon can reach the app's settings Sheet (services, hours, colors) to send you improvements. Your client list is never shared with him. Updates are optional and off unless you check the box. The <a href="privacy.html">Privacy Policy</a> has the details.</p>
         </details>
         <details>
           <summary>Can Solomon turn off my booking page?</summary>
-          <p>He can pause online booking if needed, for example if the app is being misused. While paused, your booking page shows your logo and a button for clients to call you. Your Sheet, calendar, client list, and reminder emails keep working, and nothing is deleted.</p>
+          <p>He can pause online booking if needed, for example if a payment fails, a subscription ends, or the app is being misused. While paused, your booking page shows your logo and a button for clients to call you. Your Sheet, calendar, client list, and reminder emails keep working, and nothing is deleted.</p>
         </details>
         <details>
           <summary>Does it send text reminders?</summary>
@@ -381,9 +426,9 @@
   <section class="final">
     <div class="wrap center">
       <h2>Ready to get booked up?</h2>
-      <p class="sub">Grab your copy and have your booking page live today.</p>
-      <a class="btn" href="https://docs.google.com/spreadsheets/d/1H9AlJzXNU75QYNUcXXjYeCoo7Ogml4eGKLyAQzY1yl8/copy" target="_blank" rel="noopener">Get BookedUp</a>
-      <div class="btn-note">💻 Open this on a computer to set up.</div>
+      <p class="sub">Start your trial and set up your booking page today.</p>
+      <a class="btn trial-btn" href="mailto:solwatk3@gmail.com?subject=Start%20my%20BookedUp%20free%20trial">Start free trial</a>
+      <div class="btn-note">14 days free, then $15 a month. You will need a computer to set up.</div>
 
       <!-- Contact: email only -->
       <div class="contact">
@@ -393,10 +438,20 @@
   </section>
 
   <footer>
-    BookedUp - made by Solomon
+    BookedUp - made by Solomon<br>
+    <a href="license.html">License Agreement</a> &middot; <a href="privacy.html">Privacy Policy</a>
   </footer>
 
   <script>
+    // ---------- THE STRIPE LINK GOES HERE ----------
+    // Paste the real payment link between the quotes. It starts with
+    // https://buy.stripe.com/ (never one with "test_" in it).
+    // While it is empty, the trial buttons open an email to Solomon.
+    var TRIAL_LINK = '';
+    if (/^https:\/\/buy\.stripe\.com\/(?!test_)/.test(TRIAL_LINK)) {
+      document.querySelectorAll('.trial-btn').forEach(function (b) { b.href = TRIAL_LINK; });
+    }
+
     // Phones have no hover, so a tap opens a tile's description.
     // Tapping the same tile again closes it; opening one closes the others.
     // Computers with a mouse skip this and just use hover.

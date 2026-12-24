@@ -6,6 +6,8 @@ Live page: https://solwatk3.github.io/bookedup
 
 ## What is in this repo
 - `index.html` - the whole page (one file, no code to install or run)
+- `welcome.html` - setup steps, shown right after a stylist starts a trial
+- `license.html` and `privacy.html` - the License Agreement and Privacy Policy
 - one folder per stylist short link (for example `styles-by-bookedup/`), each with a tiny forwarding page
 
 This repo is public on purpose. It holds **only** the page. The app code, the stylist list, and all notes live in a separate private repo.
@@ -21,5 +23,7 @@ Each stylist can get a short link like `wt4s.github.io/styles-by-bookedup`. Each
 Make or change one from the private stylist-booking repo with `new-stylist <short-name> <her /exec link> "<Business Name>"`, then commit and push this repo.
 
 ## Things to know
-- The **Get my copy** buttons (2 of them) point to the clean template's /copy link. If the template ever changes, update both
+- The **Start free trial** buttons use the Stripe link in `TRIAL_LINK`, at the bottom of `index.html`
+- The clean template's /copy link is on `welcome.html` (**Get my copy**). If the template ever changes, update it there
+- The price is in `index.html`, `welcome.html`, `license.html`, and Stripe. Change all of them together
 - Questions go to solwatk3@gmail.com (the Email Solomon button)
